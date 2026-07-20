@@ -1,0 +1,50 @@
+.editor-root {
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
+/* Horizontal layout */
+.editor-layout {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  transition: all 2s 2s ease-in-out;
+}
+
+/* Editor shrinks when bot opens */
+.editor-pane {
+  flex: 1;
+  min-width: 0; /* CRITICAL for Monaco */
+  width: 100%;
+}
+
+.editor-pane.with-bot {
+  width: 60%; /* or whatever split you want */
+}
+
+/* Right-side bot */
+.bot-pane {
+  width: 40%;
+  background: #0d0d0d;
+  border-left: 1px solid #222;
+  overflow-y: auto;
+  
+}
+
+/* Button */
+.dsabotbtn {
+  position: relative; left: 93%; top: 6%; z-index: 1; cursor: pointer;
+  z-index: 10;
+  height: 40px;
+  width: 40px;
+  background: transparent;
+  color: green;
+  border-radius: 50%;
+  border: 2px dotted green;
+  font-size: 22px;
+  cursor: pointer;
+  transition: all 0.3s 0s ease-in-out;
+}
+
+.dsabotbtn:hover{ transform: scale(1.1) }

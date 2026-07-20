@@ -1,0 +1,4 @@
+step 1: cd ./frontend start frontend: " npm run dev "
+
+step 2: go to root directory (codeEditor)
+then use: " docker compose up --build "

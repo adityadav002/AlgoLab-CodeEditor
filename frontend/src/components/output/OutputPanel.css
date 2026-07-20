@@ -1,0 +1,86 @@
+.output-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.output-tabs {
+  display: flex;
+  background-color: var(--bg-surface-active);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tab-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-right: 1px solid var(--border-color);
+  position: relative;
+}
+
+.tab-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-surface-hover);
+}
+
+.tab-btn.active {
+  color: var(--accent-primary);
+  background-color: var(--bg-surface);
+  border-bottom: 2px solid var(--accent-primary);
+  margin-bottom: -1px;
+}
+
+.dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.error-dot {
+  background-color: var(--status-error);
+}
+
+.output-content {
+  flex: 1;
+  padding: 1rem;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.output-text {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.result-text {
+  color: var(--text-primary);
+}
+
+.error-text {
+  color: var(--status-error);
+}
+
+.placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.info-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.info-table td {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.info-table td:first-child {
+  color: var(--text-secondary);
+  width: 120px;
+}
