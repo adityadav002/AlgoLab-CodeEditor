@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Menu, X, Code2 } from 'lucide-react';
 import './Navbar.css';
 
@@ -7,7 +7,6 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   const navLinks = [
-    { name: 'Home', path: '/' },
     { name: 'Playground', path: '/playground' },
     { name: 'Frontend Compiler', path: '/frontend-compiler' },
     { name: 'CP Guide', path: '/cp-guide' },
@@ -17,10 +16,10 @@ export default function Navbar() {
     <nav className="navbar">
       <div className="navbar-container">
         {/* Logo */}
-        <div className="navbar-logo">
+        <Link to="/" className="navbar-logo" onClick={() => setIsOpen(false)}>
           <Code2 size={24} color="var(--accent-primary)" />
           <span className="logo-text">ALGO-Lab</span>
-        </div>
+        </Link>
 
         {/* Desktop Links */}
         <div className="navbar-links desktop">

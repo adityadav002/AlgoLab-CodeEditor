@@ -14,7 +14,7 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="playground" element={<Playground />} />
           <Route path="frontend-compiler" element={<FrontendCompiler />} />
-          <Route path="cp-guide" element={<CpGuide />} />
+          <Route path="cp-guide/*" element={<CpGuide />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
