@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, ExternalLink, Play, Terminal } from 'lucide-react';
 import dsaIndex from '../../data/dsaIndex.json';
 import CodeBlock from './CodeBlock';
 import MarkdownSection from './MarkdownSection';
@@ -143,6 +143,20 @@ export default function ProblemDetailView({ progressApi }) {
               onClick={() => toggleBookmark('problems', summary.id)}
               label="Bookmark problem"
             />
+            <Link
+              to={`/playground?problem=${summary.id}`}
+              className="cp-btn cp-btn-primary cp-btn-sm"
+            >
+              <Terminal size={14} />
+              <span>Solve in Playground</span>
+            </Link>
+            <Link
+              to={`/playground?problem=${summary.id}&loadSolution=1`}
+              className="cp-btn cp-btn-secondary cp-btn-sm"
+            >
+              <Play size={14} />
+              <span>Run Solution</span>
+            </Link>
             {summary.problemUrl && (
               <a
                 href={summary.problemUrl}

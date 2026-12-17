@@ -141,7 +141,7 @@ export default function FrontendCompiler() {
     } catch(e) {
       parent.postMessage({ type: 'fc-error', data: { message: e.message, line: e.lineNumber } }, '*');
     }
-  <\/script>
+  ${'</'}script>
 </body>
 </html>`;
     return doc;
@@ -169,14 +169,22 @@ export default function FrontendCompiler() {
   const debouncedJs = useDebounce(js, 800);
 
   useEffect(() => {
-    if (autoRun) {
-      runPreview();
-    }
-  }, [debouncedHtml, debouncedCss, debouncedJs, autoRun]);
+    if (!autoRun) return;
+    const timer = setTimeout(() => {
+      setErrors([]);
+      setSrcDoc(buildDocument());
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [debouncedHtml, debouncedCss, debouncedJs, autoRun, buildDocument]);
 
   // Initial render
   useEffect(() => {
-    runPreview();
+    const timer = setTimeout(() => {
+      setErrors([]);
+      setSrcDoc(buildDocument());
+    }, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleDownloadZip = async () => {

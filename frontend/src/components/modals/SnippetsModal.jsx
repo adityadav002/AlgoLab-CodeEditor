@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Copy, Plus, Trash2 } from 'lucide-react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { INITIAL_SNIPPETS, LANGUAGE_CONFIG } from '../../utils/languageConfig';
@@ -9,6 +9,15 @@ export default function SnippetsModal({ isOpen, onClose, currentLang, onInsert }
   const [newTitle, setNewTitle] = useState('');
   const [newCode, setNewCode] = useState('');
   const [isAdding, setIsAdding] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -33,8 +42,8 @@ export default function SnippetsModal({ isOpen, onClose, currentLang, onInsert }
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" role="dialog" aria-modal="true" aria-label="Code Snippets" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>Snippets - {LANGUAGE_CONFIG[currentLang]?.name}</h2>
           <button className="icon-btn" onClick={onClose}><X size={20} /></button>

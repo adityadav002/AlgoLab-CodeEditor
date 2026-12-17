@@ -1,39 +1,43 @@
-const { exec } = require("child_process");
-const { v4: uuid } = require("uuid");
 const fs = require("fs");
 const path = require("path");
+const { COMPILE_TIMEOUT_MS, RUN_TIMEOUT_MS, runProcess, withTempWorkspace } = require("./runnerExec");
 
 module.exports = async function runCpp(code, input = "") {
-  return new Promise((resolve) => {
-    const jobId = uuid();
-    const folder = `/temp/${jobId}`;
-    const codeFile = `${folder}/code.cpp`;
-    const outFile = `${folder}/a.out`;
-    const inputFile = `${folder}/input.txt`;
+  return withTempWorkspace(async (folder) => {
+    const codeFile = path.join(folder, "code.cpp");
+    const outFile = path.join(folder, "a.out");
+    const inputFile = path.join(folder, "input.txt");
 
-    // Create isolated temp folder
-    fs.mkdirSync(folder, { recursive: true });
-
-    // Write files
     fs.writeFileSync(codeFile, code);
     fs.writeFileSync(inputFile, input);
 
-    // Compile + run
-    const cmd = `
-      g++ ${codeFile} -o ${outFile} 2>&1 &&
-      ${outFile} < ${inputFile}
-    `;
-
-    exec(cmd, (error, stdout, stderr) => {
-      if (error) {
-        return resolve({
-          error: error.message,
-          stdout,
-          stderr,
-        });
-      }
-
-      resolve({ stdout, stderr });
+    const compile = await runProcess("g++", ["-std=c++17", "-O2", codeFile, "-o", outFile], {
+      cwd: folder,
+      timeout: COMPILE_TIMEOUT_MS,
     });
+
+    if (!compile.ok) {
+      return {
+        error: "Compilation failed",
+        stdout: compile.stdout,
+        stderr: compile.stderr || compile.error,
+      };
+    }
+
+    const execRes = await runProcess(outFile, [], {
+      cwd: folder,
+      timeout: RUN_TIMEOUT_MS,
+      stdinPath: inputFile,
+    });
+
+    if (!execRes.ok) {
+      return {
+        error: execRes.error,
+        stdout: execRes.stdout,
+        stderr: execRes.stderr,
+      };
+    }
+
+    return { stdout: execRes.stdout, stderr: execRes.stderr };
   });
 };

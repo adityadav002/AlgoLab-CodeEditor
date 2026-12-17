@@ -1,0 +1,23 @@
+services:
+  redis:
+    ports: []
+
+  backend:
+    volumes: []
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - REDIS_HOST=redis
+    mem_limit: 512m
+    cpus: 1.0
+    cap_drop:
+      - ALL
+
+  worker:
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.5
+    pids_limit: 128
+    cap_drop:
+      - ALL
+

@@ -1189,3 +1189,96 @@
   }
 }
 
+/* Algorithm Visualizer */
+.cp-viz-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.cp-viz-param {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.cp-viz-array {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.cp-viz-cell {
+  min-width: 50px;
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-main);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.cp-viz-cell.active-range {
+  border-color: rgba(90, 93, 223, 0.55);
+  background-color: rgba(90, 93, 223, 0.12);
+}
+
+.cp-viz-cell.mid {
+  border-color: var(--status-warning);
+  background-color: rgba(245, 158, 11, 0.16);
+}
+
+.cp-viz-cell.found {
+  border-color: var(--status-success);
+  background-color: rgba(16, 185, 129, 0.2);
+}
+
+.cp-viz-cell.dimmed {
+  opacity: 0.35;
+}
+
+.cp-viz-idx {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.cp-viz-val {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cp-viz-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #c7c9ff;
+}
+
+.cp-viz-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.cp-viz-status strong {
+  color: var(--text-primary);
+}
+

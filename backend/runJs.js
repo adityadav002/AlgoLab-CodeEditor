@@ -1,31 +1,29 @@
-const { exec } = require("child_process");
-const { v4: uuid } = require("uuid");
 const fs = require("fs");
+const path = require("path");
+const { RUN_TIMEOUT_MS, runProcess, withTempWorkspace } = require("./runnerExec");
 
 module.exports = async function runJs(code, input = "") {
-  return new Promise((resolve) => {
-    const id = uuid();
-    const folder = `/temp/${id}`;
-    const codeFile = `${folder}/code.js`;
-    const inputFile = `${folder}/input.txt`;
-
-    fs.mkdirSync(folder, { recursive: true });
+  return withTempWorkspace(async (folder) => {
+    const codeFile = path.join(folder, "code.js");
+    const inputFile = path.join(folder, "input.txt");
 
     fs.writeFileSync(codeFile, code);
     fs.writeFileSync(inputFile, input);
 
-    const cmd = `node ${codeFile} < ${inputFile}`;
-
-    exec(cmd, (error, stdout, stderr) => {
-      if (error) {
-        return resolve({
-          error: error.message,
-          stdout,
-          stderr,
-        });
-      }
-
-      resolve({ stdout, stderr });
+    const execRes = await runProcess("node", ["--max-old-space-size=256", codeFile], {
+      cwd: folder,
+      timeout: RUN_TIMEOUT_MS,
+      stdinPath: inputFile,
     });
+
+    if (!execRes.ok) {
+      return {
+        error: execRes.error,
+        stdout: execRes.stdout,
+        stderr: execRes.stderr,
+      };
+    }
+
+    return { stdout: execRes.stdout, stderr: execRes.stderr };
   });
 };

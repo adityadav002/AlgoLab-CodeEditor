@@ -1,10 +1,24 @@
 services:
-
   redis:
-    image: redis:latest
+    image: redis:7-alpine
     container_name: redis
+    command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   backend:
     build:
@@ -14,13 +28,26 @@ services:
     volumes:
       - ./backend:/app
       - /app/node_modules
-      - temp_data:/temp
     environment:
       - REDIS_HOST=redis
+      - CORS_ORIGIN=http://localhost:5173
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   worker:
     build:
@@ -28,38 +55,26 @@ services:
       dockerfile: worker/Dockerfile
     container_name: worker
     depends_on:
-      - redis
-      - cpp-runner
-      - python-runner
-      - js-runner
-      - java-runner
-    restart: always
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
     environment:
       - REDIS_HOST=redis
-
-  cpp-runner:
-    build:
-      context: ./runner
-      dockerfile: cpp-runner.Dockerfile
-    container_name: cpp-runner
-
-  python-runner:
-    build:
-      context: ./runner
-      dockerfile: python-runner.Dockerfile
-    container_name: python-runner
-
-  js-runner:
-    build:
-      context: ./runner
-      dockerfile: js-runner.Dockerfile
-    container_name: js-runner
-
-  java-runner:
-    build:
-      context: ./runner
-      dockerfile: java-runner.Dockerfile
-    container_name: java-runner
+      - RUN_TIMEOUT_MS=5000
+      - COMPILE_TIMEOUT_MS=10000
+      - MAX_OUTPUT_BYTES=262144
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 1g
+    cpus: 1.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
-  temp_data:
+  redis_data:

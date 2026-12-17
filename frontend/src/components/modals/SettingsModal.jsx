@@ -1,8 +1,17 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import './Modal.css';
 
 export default function SettingsModal({ isOpen, onClose, settings, setSettings }) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleChange = (e) => {
@@ -14,8 +23,8 @@ export default function SettingsModal({ isOpen, onClose, settings, setSettings }
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" role="dialog" aria-modal="true" aria-label="Editor Settings" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>Editor Settings</h2>
           <button className="icon-btn" onClick={onClose}><X size={20} /></button>

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./OutputPanel.css";
 
-export default function OutputPanel({ result, error, execInfo, status }) {
+export default function OutputPanel({ result, error, execInfo }) {
   const [activeTab, setActiveTab] = useState("output");
 
   return (

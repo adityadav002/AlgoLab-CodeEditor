@@ -1,35 +1,42 @@
-const { exec } = require("child_process");
-const { v4: uuid } = require("uuid");
 const fs = require("fs");
+const path = require("path");
+const { COMPILE_TIMEOUT_MS, RUN_TIMEOUT_MS, runProcess, withTempWorkspace } = require("./runnerExec");
 
 module.exports = async function runJava(code, input = "") {
-  return new Promise((resolve) => {
-    const id = uuid();
-    const folder = `/temp/${id}`;
-    const codeFile = `${folder}/Main.java`;
-    const inputFile = `${folder}/input.txt`;
-
-    fs.mkdirSync(folder, { recursive: true });
+  return withTempWorkspace(async (folder) => {
+    const codeFile = path.join(folder, "Main.java");
+    const inputFile = path.join(folder, "input.txt");
 
     fs.writeFileSync(codeFile, code);
     fs.writeFileSync(inputFile, input);
 
-    // Compile then run
-    const cmd = `
-      javac ${codeFile} 2>&1 &&
-      java -cp ${folder} Main < ${inputFile}
-    `;
-
-    exec(cmd, (error, stdout, stderr) => {
-      if (error) {
-        return resolve({
-          error: error.message,
-          stdout,
-          stderr,
-        });
-      }
-
-      resolve({ stdout, stderr });
+    const compile = await runProcess("javac", [codeFile], {
+      cwd: folder,
+      timeout: COMPILE_TIMEOUT_MS,
     });
+
+    if (!compile.ok) {
+      return {
+        error: "Compilation failed",
+        stdout: compile.stdout,
+        stderr: compile.stderr || compile.error,
+      };
+    }
+
+    const execRes = await runProcess("java", ["-Xmx256m", "-cp", folder, "Main"], {
+      cwd: folder,
+      timeout: RUN_TIMEOUT_MS,
+      stdinPath: inputFile,
+    });
+
+    if (!execRes.ok) {
+      return {
+        error: execRes.error,
+        stdout: execRes.stdout,
+        stderr: execRes.stderr,
+      };
+    }
+
+    return { stdout: execRes.stdout, stderr: execRes.stderr };
   });
 };

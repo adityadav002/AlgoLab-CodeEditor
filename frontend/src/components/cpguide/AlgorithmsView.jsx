@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
 import { ALGORITHM_GROUPS } from '../../data/algorithmsReference';
+import AlgorithmVisualizer from './AlgorithmVisualizer';
 import { BookmarkButton } from './StatusBadge';
 
 export default function AlgorithmsView({ progressApi }) {
@@ -35,6 +36,8 @@ export default function AlgorithmsView({ progressApi }) {
           />
         </div>
       </div>
+
+      <AlgorithmVisualizer />
 
       <div className="cp-algo-groups">
         {filteredGroups.map((group) => (

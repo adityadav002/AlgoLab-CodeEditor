@@ -1,9 +1,10 @@
 import React from 'react';
+import './CpShared.css';
 
 function renderInline(text) {
   // Strip local file:/// links to solution.cpp since code is shown right below
   const cleaned = text.replace(/\[([^\]]+)\]\(file:\/\/\/[^)]+\)/g, '$1');
-  const parts = cleaned.split(/(`[^`]+`|\*\*[^*]+\*\*|\$[^$]+\$|https?:\/\/[^\s)]+)/g);
+  const parts = cleaned.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*\n]+\*|\$[^$]+\$|https?:\/\/[^\s)]+)/g);
 
   return parts.map((part, i) => {
     if (!part) return null;
@@ -12,6 +13,9 @@ function renderInline(text) {
     }
     if (part.startsWith('**') && part.endsWith('**')) {
       return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={i}>{part.slice(1, -1)}</em>;
     }
     if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
       return <code key={i} className="cp-inline-math">{part.slice(1, -1)}</code>;

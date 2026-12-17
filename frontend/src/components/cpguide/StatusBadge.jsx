@@ -1,6 +1,7 @@
 import React from 'react';
 import { Bookmark } from 'lucide-react';
 import { PROBLEM_STATUSES } from '../../hooks/useDsaProgress';
+import './CpShared.css';
 
 export function DifficultyBadge({ difficulty }) {
   const norm = (difficulty || 'n/a').toLowerCase();
